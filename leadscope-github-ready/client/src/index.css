@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Nobella';
+  src: local('Nobella');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Abstract Slab';
+  src: local('Abstract Slab');
+  font-weight: normal;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --bg-shell: #0b0a09;
+    --bg-canvas: #f6f7f9;
+    --bg-card: #ffffff;
+    --bg-card-dark: #181614;
+    --accent-blue: #2563eb;
+    --accent-blue-soft: #eff6ff;
+    --text-primary: #181614;
+    --text-secondary: #64748b;
+  }
+
+  body {
+    font-family: 'Abstract Slab', 'Roboto Slab', Georgia, serif;
+    background-color: #0b0a09;
+    color: #181614;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Abstract Slab', 'Roboto Slab', Georgia, serif;
+  }
+}
+
+.font-leadscope {
+  font-family: 'Nobella', 'Yellowtail', cursive;
+  letter-spacing: 0.02em;
+}
+
+/* Subtle custom scrollbar matching crisp light/dark surfaces */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}

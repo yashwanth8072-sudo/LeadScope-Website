@@ -1,0 +1,134 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  passwordHash String
+  role         String   @default("RESEARCHER") // RESEARCHER | REVIEWER
+  title        String   @default("Lead Researcher")
+  avatarColor  String   @default("#2563EB")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  createdLeads  Lead[]         @relation("CreatedLeads")
+  assignedLeads Lead[]         @relation("AssignedLeads")
+  reviewedLeads Lead[]         @relation("ReviewedLeads")
+  archivedLeads Lead[]         @relation("ArchivedLeads")
+  sourcesAdded  LeadSource[]   @relation("SourceAuthor")
+  sourcesVerified LeadSource[] @relation("SourceVerifier")
+  notes         ResearchNote[] @relation("NoteAuthor")
+  resolvedNotes ResearchNote[] @relation("NoteResolver")
+  activities    ActivityLog[]
+}
+
+model Lead {
+  id                 String    @id @default(cuid())
+  businessName       String
+  website            String
+  normalizedDomain   String
+  industry           String
+  location           String
+  description        String
+  publicEmail        String?
+  publicPhone        String?
+  linkedinUrl        String?
+  status             String    @default("NEW") // NEW | RESEARCHING | REVIEWED | CONTACTED | FOLLOW_UP_REQUIRED | CONVERTED | NOT_RELEVANT
+  verificationStatus String    @default("UNVERIFIED") // UNVERIFIED | VERIFIED | NEEDS_CORRECTION
+  priority           String    @default("MEDIUM") // LOW | MEDIUM | HIGH
+  researchDate       DateTime  @default(now())
+  dueDate            DateTime?
+  isImported         Boolean   @default(false)
+  isArchived         Boolean   @default(false)
+  archivedAt         DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  createdById  String
+  createdBy    User    @relation("CreatedLeads", fields: [createdById], references: [id])
+  assignedToId String?
+  assignedTo   User?   @relation("AssignedLeads", fields: [assignedToId], references: [id])
+  reviewedById String?
+  reviewedBy   User?   @relation("ReviewedLeads", fields: [reviewedById], references: [id])
+  archivedById String?
+  archivedBy   User?   @relation("ArchivedLeads", fields: [archivedById], references: [id])
+
+  serviceTags LeadServiceTag[]
+  sources     LeadSource[]
+  notes       ResearchNote[]
+  activities  ActivityLog[]
+
+  @@index([normalizedDomain])
+  @@index([status])
+  @@index([verificationStatus])
+  @@index([isArchived])
+}
+
+model ServiceTag {
+  id    String @id @default(cuid())
+  slug  String @unique
+  name  String @unique
+  color String @default("#2563EB")
+
+  leads LeadServiceTag[]
+}
+
+model LeadServiceTag {
+  leadId       String
+  serviceTagId String
+  lead         Lead       @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  serviceTag   ServiceTag @relation(fields: [serviceTagId], references: [id], onDelete: Cascade)
+
+  @@id([leadId, serviceTagId])
+}
+
+model LeadSource {
+  id                 String    @id @default(cuid())
+  leadId             String
+  lead               Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  discoveryOrigin    String
+  sourceUrl          String
+  researchDate       DateTime  @default(now())
+  verificationStatus String    @default("UNVERIFIED") // UNVERIFIED | VERIFIED
+  verifiedById       String?
+  verifiedBy         User?     @relation("SourceVerifier", fields: [verifiedById], references: [id])
+  verifiedAt         DateTime?
+  addedById          String
+  addedBy            User      @relation("SourceAuthor", fields: [addedById], references: [id])
+  createdAt          DateTime  @default(now())
+}
+
+model ResearchNote {
+  id                   String    @id @default(cuid())
+  leadId               String
+  lead                 Lead      @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  authorId             String
+  author               User      @relation("NoteAuthor", fields: [authorId], references: [id])
+  content              String
+  needsVerification    Boolean   @default(false)
+  verificationResolved Boolean   @default(false)
+  resolvedById         String?
+  resolvedBy           User?     @relation("NoteResolver", fields: [resolvedById], references: [id])
+  resolvedAt           DateTime?
+  createdAt            DateTime  @default(now())
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  leadId    String?
+  lead      Lead?    @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  action    String
+  details   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}

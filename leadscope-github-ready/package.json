@@ -1,0 +1,13 @@
+{
+  "name": "leadscope",
+  "version": "1.0.0",
+  "description": "LeadScope — Business Lead Discovery & Enquiry Intelligence Platform (BASIXERA TECH)",
+  "scripts": {
+    "dev:server": "npm --prefix server run dev",
+    "dev:client": "npm --prefix client run dev",
+    "build:server": "npm --prefix server run build",
+    "build:client": "npm --prefix client run build",
+    "seed": "npm --prefix server run seed",
+    "prisma:push": "npm --prefix server run prisma:push"
+  }
+}
